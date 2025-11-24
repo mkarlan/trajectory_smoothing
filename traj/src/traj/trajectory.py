@@ -1,5 +1,5 @@
 import numpy as np
-from sympy import diff, Symbol
+from sympy import diff, Symbol, zeros
 
 from trajectory_smoothing.piecewise_function import PiecewiseFunction
 from trajectory_smoothing.parameterize_path import parameterize_path
@@ -26,11 +26,24 @@ def project_limits_onto_s(joint_limits, q_of_s):
     Returns:
         Maximum value for s(t) (or the first/second/third derivative of s(t)
         depending on whether you passed in velocity/acceleration/jerk limits).
+        Returns infinity if no joints constrain the motion (all slopes are zero).
     """
-    slope = np.abs(np.array(diff(q_of_s)).astype(np.float64).flatten())
-    limit_factor = joint_limits / slope
-
-    return min(limit_factor)
+    dq_ds = diff(q_of_s)
+    slope = np.abs(np.array(dq_ds).astype(np.float64).flatten())
+    
+    # Filter out joints with zero slope (they don't constrain motion in this segment)
+    # Only consider joints that actually change along the path
+    non_zero_mask = slope > 1e-10
+    if not np.any(non_zero_mask):
+        # All joints are constant in this segment - no constraint
+        return float('inf')
+    
+    # Only compute limit factors for joints with non-zero slope
+    valid_slopes = slope[non_zero_mask]
+    valid_limits = np.array(joint_limits)[non_zero_mask]
+    limit_factors = valid_limits / valid_slopes
+    
+    return float(np.min(limit_factors))
 
 
 def trajectory_for_path(path, max_velocities, max_accelerations, max_jerks):
@@ -67,9 +80,35 @@ def trajectory_for_path(path, max_velocities, max_accelerations, max_jerks):
         # Substitute time profile for s into the path function to get trajectory as a function of t.
         for function_i in range(len(s_position.functions)):
             position_vs_t = fsegment.subs(s, s_position.functions[function_i])
-            velocity_vs_t = diff(position_vs_t)
-            acceleration_vs_t = diff(velocity_vs_t)
-            jerk_vs_t = diff(acceleration_vs_t)
+            
+            # Get the shape of the position function (number of joints)
+            # position_vs_t is a Matrix, so we can get its number of rows
+            if hasattr(position_vs_t, 'rows'):
+                n_joints = position_vs_t.rows
+            else:
+                # Fallback: evaluate at a point to determine shape
+                n_joints = len(np.array(position_vs_t.subs(t, 0.0)).flatten())
+            
+            # Compute derivatives with respect to t
+            # If the expression doesn't depend on t, its derivative is zero
+            if t in position_vs_t.free_symbols:
+                velocity_vs_t = diff(position_vs_t, t)
+            else:
+                # Constant position means zero velocity
+                velocity_vs_t = zeros(n_joints, 1)
+            
+            if t in velocity_vs_t.free_symbols:
+                acceleration_vs_t = diff(velocity_vs_t, t)
+            else:
+                # Constant velocity means zero acceleration
+                acceleration_vs_t = zeros(n_joints, 1)
+            
+            if t in acceleration_vs_t.free_symbols:
+                jerk_vs_t = diff(acceleration_vs_t, t)
+            else:
+                # Constant acceleration means zero jerk
+                jerk_vs_t = zeros(n_joints, 1)
+            
             trajectory_position_functions.append(position_vs_t)
             trajectory_velocity_functions.append(velocity_vs_t)
             trajectory_acceleration_functions.append(acceleration_vs_t)
