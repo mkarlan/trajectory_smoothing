@@ -114,3 +114,98 @@ def save_plot(fig=None, script_name=None, dpi=150):
     # Close the figure to free memory
     plt.close(fig)
 
+
+def plot_synchronized_trajectory(traj_time, traj_pos, traj_vel, traj_acc, traj_jrk,
+                                  waypt_times=None, waypt_positions=None, waypt_velocities=None,
+                                  figsize=(12, 10)):
+    """
+    Plot synchronized multi-DOF trajectory with position, velocity, acceleration, and jerk.
+    Designed for notebook inline plotting.
+
+    Args:
+        traj_time: List/array of time values
+        traj_pos: List of position arrays for each joint
+        traj_vel: List of velocity arrays for each joint
+        traj_acc: List of acceleration arrays for each joint
+        traj_jrk: List of jerk arrays for each joint
+        waypt_times: Optional list of waypoint times to mark
+        waypt_positions: Optional list of waypoint positions (n_waypoints x n_joints)
+        waypt_velocities: Optional list of waypoint velocities (n_waypoints x n_joints)
+        figsize: Figure size tuple
+    """
+    n_joints = len(traj_pos)
+    fig, axes = plt.subplots(4, 1, sharex=True, figsize=figsize)
+
+    for jt in range(n_joints):
+        c = joint_colors[jt % len(joint_colors)]
+        axes[0].plot(traj_time, traj_pos[jt], c=c, label=f'Joint {jt+1}')
+        axes[1].plot(traj_time, traj_vel[jt], c=c, label=f'Joint {jt+1}')
+        axes[2].plot(traj_time, traj_acc[jt], c=c, label=f'Joint {jt+1}')
+        axes[3].plot(traj_time, traj_jrk[jt], c=c, label=f'Joint {jt+1}')
+
+        # Plot waypoints if provided
+        if waypt_times is not None and waypt_positions is not None:
+            waypt_pos_jt = [waypt_positions[wpt][jt] for wpt in range(len(waypt_positions))]
+            axes[0].plot(waypt_times, waypt_pos_jt, '*', c=c, markersize=10)
+        if waypt_times is not None and waypt_velocities is not None:
+            waypt_vel_jt = [waypt_velocities[wpt][jt] for wpt in range(len(waypt_velocities))]
+            axes[1].plot(waypt_times, waypt_vel_jt, '*', c=c, markersize=10)
+
+    axes[0].grid(True)
+    axes[1].grid(True)
+    axes[2].grid(True)
+    axes[3].grid(True)
+    axes[0].set_ylabel('Position')
+    axes[1].set_ylabel('Velocity')
+    axes[2].set_ylabel('Acceleration')
+    axes[3].set_ylabel('Jerk')
+    axes[3].set_xlabel('Time')
+    axes[0].legend(loc='best', ncol=min(n_joints, 4))
+    plt.tight_layout()
+    return fig
+
+
+def plot_trajectory_inline(position, velocity, acceleration, jerk, n_points=300,
+                           j_max=None, a_max=None, v_max=None, p_max=None, figsize=(12, 10)):
+    """
+    Plot trajectory inline in notebook. Wrapper around plot_trajectory that returns figure.
+
+    Args:
+        position: PiecewiseFunction for position
+        velocity: PiecewiseFunction for velocity
+        acceleration: PiecewiseFunction for acceleration
+        jerk: PiecewiseFunction for jerk
+        n_points: Number of points to sample
+        j_max, a_max, v_max, p_max: Optional limits to plot
+        figsize: Figure size tuple
+    """
+    fig = plt.figure(figsize=figsize)
+    plot_trajectory(fig, position, velocity, acceleration, jerk, n_points,
+                   j_max, a_max, v_max, p_max)
+    plt.tight_layout()
+    return fig
+
+
+def plot_2d_path_inline(piecewise_function, path_waypoints=None, npoints=100,
+                        linewidth=1.0, label='path points', figsize=(8, 8)):
+    """
+    Plot 2D path inline in notebook.
+
+    Args:
+        piecewise_function: PiecewiseFunction representing the path
+        path_waypoints: Optional original waypoints to plot
+        npoints: Number of points to sample
+        linewidth: Line width
+        label: Label for the path
+        figsize: Figure size tuple
+    """
+    fig, ax = plt.subplots(figsize=figsize)
+    plot_2d_path(ax, piecewise_function, npoints, linewidth, label)
+    if path_waypoints is not None:
+        ax.plot([q[0] for q in path_waypoints], [q[1] for q in path_waypoints],
+               'bx', label='original waypoints', markersize=10)
+    ax.legend()
+    ax.grid(True)
+    plt.tight_layout()
+    return fig
+
