@@ -1,7 +1,7 @@
 import numpy as np
 from sympy.core.numbers import Float
 
-from .piecewise_function import PiecewiseFunction
+from trajectory_smoothing.piecewise_function import PiecewiseFunction
 
 # Turns on extra velidation of generated trajectories. The validation is quite expensive, so you probably want it off
 # most of the time. Enabling it while debugging catches problems earlier, making it easier to find the bug.
@@ -165,6 +165,9 @@ def fit_given_cruising_velocity(p_start, p_end, v_start, v_end, v_cruise, a_max,
     segments_567_distance_traveled = position_for_last_three_segments(
         position_for_last_three_segments.boundaries[-1]) - position_for_last_three_segments(
         position_for_last_three_segments.boundaries[0])
+    # Ensure scalar values (position functions return arrays)
+    segments_123_distance_traveled = float(np.asarray(segments_123_distance_traveled).item())
+    segments_567_distance_traveled = float(np.asarray(segments_567_distance_traveled).item())
 
     segment_4_distance = (p_end - p_start - segments_123_distance_traveled - segments_567_distance_traveled)
     total_distance = segments_123_distance_traveled + segment_4_distance + segments_567_distance_traveled
@@ -174,6 +177,8 @@ def fit_given_cruising_velocity(p_start, p_end, v_start, v_end, v_cruise, a_max,
     if segment_4_duration < 0.0:
         return None
 
+    # Convert to float to ensure it's a scalar, not a sympy expression or array
+    segment_4_duration = float(segment_4_duration)
     jerk_for_segment_4 = PiecewiseFunction([0.0, segment_4_duration], [Float(0.0)], independent_variable)
 
     jerk = jerk_for_first_three_segments

@@ -1,6 +1,6 @@
-import nose
+import pytest
 import numpy as np
 
-import traj
+import trajectory_smoothing as traj
 
 

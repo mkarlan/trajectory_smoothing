@@ -1,10 +1,12 @@
 #!/usr/bin/env python
 import math
-import traj 
+import trajectory_smoothing as traj
 from matplotlib import pyplot as plt
-import rospy
+from trajectory_smoothing.logger_config import get_logger
 import numpy as np
 import time
+import logging
+from trajectory_smoothing.plot import save_plot
 
 '''
 example to calculate the max_reaxchable_vel per each dof starting with v_start to end with v_end (using t-domain)
@@ -12,7 +14,8 @@ currently: ndof are not time-synchronized yet
 '''
   
 # set log_level to debug
-rospy.init_node('traj_segment_node')#, log_level=rospy.DEBUG)
+logger = get_logger(__name__)
+logging.basicConfig(level=logging.DEBUG)
 t_init = time.time()
 
 # max values
@@ -61,7 +64,7 @@ plt.xlabel("waypoint_number")
 plt.ylabel("velocity")
 plt.legend()
 plt.grid()
-# plt.show()
+save_plot(plt.gcf(), 'example_toppra_time_domain')
 
 # fit each segment with the non_zero segment planning according to 
 # the estimated max velocity which has been calculated in the previous step
@@ -87,19 +90,19 @@ for jt in range(0, n_jts):
     t_start = 0.0
     frq = 125.0
     seg_times=[ t_start]
-    # print "\n >> jt_{}  ".format(jt) 
+    # print("\n >> jt_{}  ".format(jt)) 
     t_seg_durs = [] 
     j_seg_durs = [] 
     t_jt_seg_dur = []
     for seg in range(0, n_segs):
-        #print "\n>> seg {}: path[seg]={}, path[seg+1]={}, estimated_vel[seg]={}, estimated_vel[seg+1]={}".format(seg, path[i][seg], path[i][seg+1], estimated_vel[i][seg], estimated_vel[i][seg+1])
+        # print("\n>> seg {}: path[seg]={}, path[seg+1]={}, estimated_vel[seg]={}, estimated_vel[seg+1]={}".format(seg, path[i][seg], path[i][seg+1], estimated_vel[i][seg], estimated_vel[i][seg+1]))
         jrk_dur = traj.calculate_jerk_sign_and_duration(path[jt][seg], path[jt][seg+1], estimated_vel[jt][seg], estimated_vel[jt][seg+1], abs_max_pos, abs_max_vel, abs_max_acc, abs_max_jrk)
         
         #convert duration and jrk to 1d list
         jrk_dur_arr = np.array( jrk_dur)
         phases_durs =  jrk_dur_arr[:,1].tolist()
         phases_jrks =  jrk_dur_arr[:,0].tolist()
-        # print "\n>>>> seg {}:  tot_seg_time = {}, [ph_jrk, ph_dur]\n{}".format(seg, sum(T), jrk_dur_arr) 
+        # print("\n>>>> seg {}:  tot_seg_time = {}, [ph_jrk, ph_dur]\n{}".format(seg, sum(T), jrk_dur_arr)) 
         t_seg_durs.append( phases_durs )
         j_seg_durs.append( phases_jrks )
         t_jt_seg_dur.append( sum(phases_durs) )
@@ -152,4 +155,4 @@ for jt in range(0, n_jts):
     axes[3][jt].set_xlabel('Time')
 axes[3][0].set_ylabel('jerk')
 plt.legend()
-plt.show()
+save_plot(plt.gcf(), 'example_toppra_time_domain')

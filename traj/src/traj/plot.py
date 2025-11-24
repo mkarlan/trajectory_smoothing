@@ -1,7 +1,12 @@
 from matplotlib import pyplot as plt
 import numpy as np
+import sys
+from pathlib import Path
 
 joint_colors = ['r', 'b', 'g', 'c', 'm', 'y', 'k', 'w']
+
+# Counter for each script to enumerate saved images
+_plot_counters = {}
 
 """
 Plot a 1 dimensional trajectory. Plots position, velocity, acceleration, and jerk versus time
@@ -62,5 +67,50 @@ def plot_2d_path(axes, piecewise_function, npoints, linewidth=1.0, label='path p
     axes.set_title('Joint space path')
     axes.set_xlabel('Joint 1')
     axes.set_ylabel('Joint 2')
-    axes.set_ylabel('Joint 2')
+
+
+def get_plot_counter(script_name):
+    """Get and increment the plot counter for a given script"""
+    if script_name not in _plot_counters:
+        _plot_counters[script_name] = 0
+    _plot_counters[script_name] += 1
+    return _plot_counters[script_name]
+
+
+def save_plot(fig=None, script_name=None, dpi=150):
+    """
+    Save the current plot to results folder instead of showing it.
+    
+    Args:
+        fig: matplotlib figure object (if None, uses plt.gcf())
+        script_name: name of the script (if None, uses __file__)
+        dpi: resolution for saved image
+    """
+    if fig is None:
+        fig = plt.gcf()
+    
+    if script_name is None:
+        # Get the calling script's name
+        frame = sys._getframe(1)
+        script_path = frame.f_globals.get('__file__', 'unknown')
+        script_name = Path(script_path).stem
+    
+    # Create results directory in parent of examples
+    # Find the project root (parent of traj directory)
+    traj_dir = Path(__file__).parent
+    project_root = traj_dir.parent
+    results_dir = project_root / 'results'
+    results_dir.mkdir(exist_ok=True)
+    
+    # Get counter and create filename
+    counter = get_plot_counter(script_name)
+    filename = f"{script_name}_{counter:02d}.png"
+    filepath = results_dir / filename
+    
+    # Save the plot
+    fig.savefig(filepath, dpi=dpi, bbox_inches='tight')
+    print(f"Saved plot to: {filepath}")
+    
+    # Close the figure to free memory
+    plt.close(fig)
 

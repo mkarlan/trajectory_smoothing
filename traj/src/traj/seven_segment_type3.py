@@ -1,7 +1,7 @@
 from sympy import integrate
 from sympy.core.numbers import Float
 
-from .piecewise_function import PiecewiseFunction
+from trajectory_smoothing.piecewise_function import PiecewiseFunction
 
 
 def fit(p_start, p_end, v_max, a_max, j_max, independent_variable):

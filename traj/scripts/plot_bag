@@ -1,10 +1,25 @@
 #!/usr/bin/env python
+"""
+Script to plot trajectory data from ROS bag files.
+NOTE: This script requires ROS and rosbag to be installed.
+"""
+import sys
+from pathlib import Path
+# Add parent directory to path to import traj
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 import argparse
 
 from matplotlib import pyplot as plt
 import numpy as np
-import rosbag
-import sys
+from trajectory_smoothing.plot import save_plot
+
+try:
+    import rosbag
+    ROSBAG_AVAILABLE = True
+except ImportError:
+    ROSBAG_AVAILABLE = False
+    print("Warning: rosbag not available. This script requires ROS.")
 
 
 def compute_discrete_derivatives(positions, itp=0.008):
@@ -47,6 +62,10 @@ parser.add_argument('--njoints', help='Number of joints', default=6, type=float)
 parser.add_argument('--period', help='Control cycle period in seconds', default=0.008, type=float)
 parser.add_argument('--goal-start', help='Start time of goal', default=0.0, type=float)
 args = parser.parse_args()
+
+if not ROSBAG_AVAILABLE:
+    print("Error: rosbag is required to run this script")
+    sys.exit(1)
 
 goal_msg = None
 command_times = []
@@ -105,4 +124,4 @@ plot_discrete_trajectory(axes, state_times, state_positions, state_velocities, s
 
 
 figure.legend()
-plt.show()
+save_plot(plt.gcf(), 'plot_bag')

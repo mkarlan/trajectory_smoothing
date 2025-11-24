@@ -1,6 +1,6 @@
-import nose
+import pytest
 import numpy as np
-import traj
+import trajectory_smoothing as traj
 
     
 ### main test function to check start/end and intermediate pos, vel, acc, jrk    
@@ -26,8 +26,8 @@ def check_fit_traj_segment(p_start, p_end, v_start, v_end, p_max, v_max, a_max, 
         v_computed = velocity(phase_time)
         a_computed = acceleration(phase_time)
         j_computed = jerk(phase_time)
-#        print "p_computed, v_computed,  a_computed, j_computed :"         
-#        print p_computed, v_computed,  a_computed, j_computed          
+#        print("p_computed, v_computed,  a_computed, j_computed :")         
+#        print(p_computed, v_computed,  a_computed, j_computed)          
         assert np.less_equal( abs(p_computed), p_max+1e-6) #added 1e-6 because sometime it gives fails even if the difference is less than (1e-6) 
         assert np.less_equal( abs(v_computed), v_max+1e-6)        
         assert np.less_equal( abs(a_computed), a_max+1e-6)
@@ -216,20 +216,24 @@ def test_Y2_complex_positive_dominant_motion():
 ################# cases where exception should be raised by the function #######################
 ################################################################################################
 def test_exception_vel_motion_opposite_to_pos_motion_1():
-    with nose.tools.assert_raises_regexp(ValueError, "non feasible case: vel_motion opposite to pos_motion"):
+    import pytest
+    with pytest.raises(ValueError, match="non feasible case: vel_motion opposite to pos_motion"):
         position, velocity, jerk, acceleration = traj.fit_traj_segment(0.0, 5.0,      -1.5, -1.0,     p_max, v_max, a_max, j_max)   
 
 def test_exception_vel_motion_opposite_to_pos_motion_2():
-    with nose.tools.assert_raises_regexp(ValueError, "non feasible case: vel_motion opposite to pos_motion"):
+    import pytest
+    with pytest.raises(ValueError, match="non feasible case: vel_motion opposite to pos_motion"):
         position, velocity, jerk, acceleration = traj.fit_traj_segment(0.0, -5.0,      1.5, 1.0,     p_max, v_max, a_max, j_max)   
 
 
 def test_exception_violate_min_pos_to_vf():
-    with nose.tools.assert_raises_regexp(ValueError, "non feasible case: violate min_pos_to_vf"):
+    import pytest
+    with pytest.raises(ValueError, match="non feasible case: violate min_pos_to_vf"):
         position, velocity, jerk, acceleration = traj.fit_traj_segment(4.0, 4.4,      0.2, 2.5,     p_max, v_max, a_max, j_max)   
 
 def test_exception_violate_p_max():
-    with nose.tools.assert_raises_regexp(ValueError, "non feasible case: violate p_max"):
+    import pytest
+    with pytest.raises(ValueError, match="non feasible case: violate p_max"):
         position, velocity, jerk, acceleration = traj.fit_traj_segment(9.0, 8.0,      2.5, -3.0,     p_max, v_max, a_max, j_max)   
 
 

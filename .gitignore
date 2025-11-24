@@ -2,3 +2,11 @@
 .vscode/
 .env
 venv/
+**results**
+*.egg-info
+__pycache__/
+*.egg-info/
+traj/trajectory_smoothing
+build/
+dist/
+.pytest_cache

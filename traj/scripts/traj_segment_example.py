@@ -4,13 +4,17 @@ Simple example that fits general trajectory segment, given the start and
 end positions/velocities. Start and end acceleration/jerk are assumed to be zero.
 """
 from matplotlib import pyplot as plt
-import traj
-
+import trajectory_smoothing as traj
+from trajectory_smoothing.plot import save_plot
 
 def test_seven_segment(p_start, p_end, v_start, v_end, p_max, v_max, a_max, j_max):
-    position, velocity, acceleration, jerk = traj.fit_traj_segment(p_start, p_end, v_start, v_end, p_max, v_max, a_max, j_max)
-    traj.plot.plot_trajectory(plt, position, velocity, acceleration, jerk, n_points=100, v_max=v_max, a_max=a_max, j_max=j_max)
-    plt.show()
+    try:
+        position, velocity, acceleration, jerk = traj.fit_traj_segment(p_start, p_end, v_start, v_end, p_max, v_max, a_max, j_max)
+        fig = plt.figure()
+        traj.plot.plot_trajectory(fig, position, velocity, acceleration, jerk, n_points=100, v_max=v_max, a_max=a_max, j_max=j_max)
+        save_plot(fig, 'traj_segment_example')
+    except (ValueError, Exception) as e:
+        print(f"Skipping unfeasible case: {e}")
     
 p_max=30
 v_max=3.0

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-import traj
+import trajectory_smoothing as traj
 import numpy as np
 import math
     

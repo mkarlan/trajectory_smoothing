@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 from matplotlib import pyplot as plt
-import traj
+import trajectory_smoothing as traj
 
 def plot_traj_segment(p_start, p_end, v_start, v_end, p_max, v_max, a_max, j_max):
 	'''

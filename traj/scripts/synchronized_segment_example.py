@@ -4,11 +4,14 @@ example for the joint motion synchronization algorithm
 '''
 import numpy as np
 import math
-import traj
+import trajectory_smoothing as traj
 from matplotlib import pyplot as plt
-import rospy
+from trajectory_smoothing.logger_config import get_logger
+import logging
+from trajectory_smoothing.plot import save_plot
 
-rospy.init_node('segment_synchronization', log_level=rospy.DEBUG)
+logger = get_logger(__name__)
+logging.basicConfig(level=logging.DEBUG)
 #### limits:
 abs_max_pos= 10.0 
 abs_max_vel= 3.0
@@ -62,15 +65,15 @@ for jt in range( n_jts ):
 # step 2: find the joint that has the maximum time motion (reference joint)
 ref_jt = min_motion_time.index(max(min_motion_time))
 syn_t  = max(min_motion_time) 
-rospy.logdebug( ">> syn_t : {} ".format(  syn_t  )  )
-rospy.logdebug( ">> ref_jt: {} ".format(  ref_jt )  )
-rospy.logdebug( ">> min_T: {} ".format(  min_motion_time   )  )
+logger.debug( ">> syn_t : {} ".format(  syn_t  )  )
+logger.debug( ">> ref_jt: {} ".format(  ref_jt )  )
+logger.debug( ">> min_T: {} ".format(  min_motion_time   )  )
 
 # step 3: calculate new jrk_sgn_dur
 jt_dur = []
 jt_jrk = []
 for jt in range( n_jts ):
-	rospy.logdebug( "\n\n>> jt:{}, PD: {}, v_start:{}, v_end:{}".format(  jt , pos_diff[jt], vel_start[jt], vel_end[jt] ) )
+	logger.debug( "\n\n>> jt:{}, PD: {}, v_start:{}, v_end:{}".format(  jt , pos_diff[jt], vel_start[jt], vel_end[jt] ) )
 	p_diff = abs( pos_diff[jt]  )   
 	v_start = abs( vel_start[jt]  )
 	v_end   = abs( vel_end[jt]  )
@@ -84,7 +87,7 @@ for jt in range( n_jts ):
 	jrk = [motion_dir[jt]*jsd[0] for jsd in jrk_sign_dur]
 	jt_dur.append( dur  )
 	jt_jrk.append( jrk  )
-	rospy.logdebug( ">> dur:{}".format( sum(dur) )   )
+	logger.debug( ">> dur:{}".format( sum(dur) )   )
 
 # sampling and plotting
 frq = 125.0
@@ -133,4 +136,4 @@ axes[2].set_ylabel('acceleration')
 axes[3].set_ylabel('jerk')
 axes[3].set_xlabel('Time')
 plt.legend()
-plt.show()
+save_plot(plt.gcf(), 'synchronized_segment_example')

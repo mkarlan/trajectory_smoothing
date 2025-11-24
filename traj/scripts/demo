@@ -1,19 +1,33 @@
 #!/usr/bin/env python
 """
 Simple example that parametrizes a 2d joint-space path.
+NOTE: This file contains ROS-specific code and may not work without ROS installed.
 """
-import actionlib
-from control_msgs.msg import FollowJointTrajectoryAction, FollowJointTrajectoryGoal
-from trajectory_msgs.msg import JointTrajectoryPoint
+import sys
+from pathlib import Path
+# Add parent directory to path to import traj
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+try:
+    import actionlib
+    from control_msgs.msg import FollowJointTrajectoryAction, FollowJointTrajectoryGoal
+    from trajectory_msgs.msg import JointTrajectoryPoint
+    import rospy
+    from sensor_msgs.msg import JointState
+    ROS_AVAILABLE = True
+except ImportError:
+    ROS_AVAILABLE = False
+    print("Warning: ROS dependencies not available. This script requires ROS.")
+
 from matplotlib import pyplot as plt
 import numpy as np
-import rospy
-from sensor_msgs.msg import JointState
-
-import traj
-
+import trajectory_smoothing as traj
+from trajectory_smoothing.plot import save_plot
 
 def create_joint_trajectory_goal(piecewise_position_function, joint_names, sample_period=0.008):
+    """Create a ROS joint trajectory goal (only works if ROS is available)"""
+    if not ROS_AVAILABLE:
+        return None
     # Non-zero start times won't make sense to the controller
     assert piecewise_position_function.boundaries[0] == 0.0
     goal = FollowJointTrajectoryGoal()
@@ -68,30 +82,30 @@ max_jerks = np.deg2rad(np.array([
     16000.0,
 ]))
 
-rospy.init_node('traj_demo')
+# Configuration (previously from ROS parameters)
+execute = False  # Set to True if ROS is available and you want to execute
+plot = True
+joint_prefix = ''
 
-# Whether to send the computed trajectory to a FollowJointTrajectory action server.
-execute = rospy.get_param('~execute', False)
-
-# Whether to pop up a graphical plot of the computed trajectory.
-plot = rospy.get_param('~plot', True)
-
-# We assume the joint names of the arm are of the form <joint_prefix>joint_<i>
-joint_prefix = rospy.get_param('~joint_prefix', '')
-
-if execute:
-    follow_trajectory_client = actionlib.SimpleActionClient('joint_trajectory_action', FollowJointTrajectoryAction)
-    rospy.loginfo('Waiting for joint trajectory action server')
-    follow_trajectory_client.wait_for_server()
-    rospy.loginfo('Connected to joint trajectory server')
+if ROS_AVAILABLE:
+    rospy.init_node('traj_demo')
+    execute = rospy.get_param('~execute', False)
+    plot = rospy.get_param('~plot', True)
+    joint_prefix = rospy.get_param('~joint_prefix', '')
+    
+    if execute:
+        follow_trajectory_client = actionlib.SimpleActionClient('joint_trajectory_action', FollowJointTrajectoryAction)
+        print('Waiting for joint trajectory action server')
+        follow_trajectory_client.wait_for_server()
+        print('Connected to joint trajectory server')
 
 joint_names = [joint_prefix + name for name in [
     'joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5', 'joint_6']]
 
-if execute:
-    rospy.loginfo('Waiting for initial joint states')
+if execute and ROS_AVAILABLE:
+    print('Waiting for initial joint states')
     initial_joint_states = rospy.wait_for_message('/joint_states', JointState).position
-    rospy.loginfo('Set initial values based on current joint states')
+    print('Set initial values based on current joint states')
 else:
     initial_joint_states = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
 
@@ -113,9 +127,10 @@ if execute:
 if plot:
     traj.plot.plot_trajectory(plt.figure(), trajectory_position_function, trajectory_velocity_function,
                               trajectory_acceleration_function, trajectory_jerk_function)
+    save_plot(plt.gcf(), 'demo')
 
     plt.figure()
     traj.plot.plot_2d_path(plt.gca(), trajectory_position_function, 100, label='trajectory points')
     # Plot the waypoints in the original path for comparison.
     plt.plot([q[0] for q in path], [q[1] for q in path], 'bx', label='original waypoints')
-    plt.show()
+    save_plot(plt.gcf(), 'demo')

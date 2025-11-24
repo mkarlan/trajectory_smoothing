@@ -4,11 +4,14 @@ example to check the joint motion synchronization algorithm [full trajectory]
 '''
 import numpy as np
 import math
-import traj
+import trajectory_smoothing as traj
 from matplotlib import pyplot as plt
-import rospy
+from trajectory_smoothing.logger_config import get_logger
+import logging
+from trajectory_smoothing.plot import save_plot
 
-rospy.init_node('traj_synchronization', log_level=rospy.DEBUG)
+logger = get_logger(__name__)
+logging.basicConfig(level=logging.DEBUG)
 # limits, option_1: same limits that Jon used in first demo file
 abs_max_pos = np.deg2rad(np.array([ 185.0,    60.0,  132.0,  360.0,  125.0,   360.0]))
 abs_max_vel = np.deg2rad(np.array([ 150.0,   150.0,  200.0,  300.0,  300.0,   600.0]))
@@ -32,10 +35,10 @@ abs_max_acc = np.array([ 12.423351,  12.423351,  15.756445,  25.149706,  25.1497
 abs_max_jrk = np.array([ 86.273266,  86.273266,  109.419752, 174.650735, 174.650735, 370.343857])
 
 # print the limits
-rospy.logdebug("> abs_max_pos:{}".format(abs_max_pos))
-rospy.logdebug("> abs_max_vel:{}".format(abs_max_vel))
-rospy.logdebug("> abs_max_acc:{}".format(abs_max_acc))
-rospy.logdebug("> abs_max_jrk:{}".format(abs_max_jrk))
+logger.debug("> abs_max_pos:{}".format(abs_max_pos))
+logger.debug("> abs_max_vel:{}".format(abs_max_vel))
+logger.debug("> abs_max_acc:{}".format(abs_max_acc))
+logger.debug("> abs_max_jrk:{}".format(abs_max_jrk))
 
 # path_option_1: Jon's path [the one Jon used for the first demo with zeros velocities]
 path =[]
@@ -88,7 +91,7 @@ traj_time = [ ]
 waypt_times = [ ]
 waypt_times.append(t_start)
 for seg in range(n_segs):
-	rospy.logdebug("\n\n>> seg_numer: {}".format(seg))
+	logger.debug("\n\n>> seg_numer: {}".format(seg))
 	min_sync_time, phase_dur_jt, phase_jrk_jt = traj.segment_synchronization(
 														path[seg], path[seg+1], estimated_vel[seg], estimated_vel[seg+1],
 		                        						abs_max_pos, abs_max_vel, abs_max_acc, abs_max_jrk)
@@ -126,7 +129,7 @@ axes[2].set_ylabel('acceleration')
 axes[3].set_ylabel('jerk')
 axes[3].set_xlabel('Time')
 plt.legend()
-plt.show()
+save_plot(plt.gcf(), 'synchronized_traj_example')
 
 # store outputs [pos, vel, acc, jrk] in csv file
 # traj_pos = list(map(list, zip(*traj_pos)))

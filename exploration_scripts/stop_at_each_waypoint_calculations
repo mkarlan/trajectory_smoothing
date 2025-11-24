@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 from matplotlib import pyplot as plt
+from trajectory_smoothing.plot import save_plot
 
 # goal position (1D)
 g = 3.0
@@ -55,18 +56,17 @@ for i in range(num):
         v.append(v[-1] + a[-1]*dt)
         x.append(x[-1] + v[-1]*dt)
 
-print "\n"
-print x[-1]
-print num
-print dt
-print jlim
+print("\n")
+print(x[-1])
+print(num)
+print(dt)
+print(jlim)
 
 plt.plot(x)
 plt.plot(v)
 plt.plot(a)
 plt.plot(j)
-plt.show()
-
+save_plot(plt.gcf(), 'stop_at_each_waypoint_calculations')
 
 
 
@@ -109,11 +109,11 @@ for i in range(num):
         v.append(v[-1] + a[-1]*dt)
         x.append(x[-1] + v[-1]*dt)
 
-print "\n"
-print x[-1]
-print num
-print dt
-print jlim
+print("\n")
+print(x[-1])
+print(num)
+print(dt)
+print(jlim)
 
 plt.plot(x)
 plt.plot(v)
@@ -123,7 +123,7 @@ plt.plot(x1)
 plt.plot(v1)
 plt.plot(a1)
 plt.plot(j1)
-plt.show()
+save_plot(plt.gcf(), 'stop_at_each_waypoint_calculations')
 
 plt.plot(x, x1)
-plt.show()
+save_plot(plt.gcf(), 'stop_at_each_waypoint_calculations')

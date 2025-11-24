@@ -4,7 +4,7 @@ to calculate the average time to fit non-zero velocity segment,
 mainly the time required to calculate jerk_signs_and_duration for segment 
 '''
 import matplotlib.pyplot as plt
-import traj
+import trajectory_smoothing as traj
 import time
 
 def check_fit_traj_segment(p_start, p_end, v_start, v_end, p_max, v_max, a_max, j_max):

@@ -8,7 +8,8 @@ import time
 from matplotlib import pyplot as plt
 from sympy import Symbol
 
-import traj
+import trajectory_smoothing as traj
+from trajectory_smoothing.plot import save_plot
 
 j_max = 10.0
 a_max = 2.0
@@ -35,4 +36,4 @@ traj.plot.plot_trajectory(plt.gcf(), position, velocity, acceleration, jerk, n_p
                           v_max=v_max, a_max=a_max, j_max=j_max)
 
 print('Plotted function in {} seconds'.format(time.time() - t_start))
-plt.show()
+save_plot(plt.gcf(), 'seven_segment_example')

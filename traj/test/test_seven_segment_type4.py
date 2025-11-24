@@ -1,8 +1,8 @@
-import nose
+import pytest
 import numpy as np
 from sympy import Symbol
 
-import traj
+import trajectory_smoothing as traj
 
 traj.VALIDATION_ENABLED = True
 

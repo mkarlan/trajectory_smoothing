@@ -1,10 +1,10 @@
 import numpy as np
 from sympy import diff, Symbol
 
-from piecewise_function import PiecewiseFunction
-from parameterize_path import parameterize_path
+from trajectory_smoothing.piecewise_function import PiecewiseFunction
+from trajectory_smoothing.parameterize_path import parameterize_path
 
-from . import seven_segment_type3
+from trajectory_smoothing import seven_segment_type3
 
 
 def project_limits_onto_s(joint_limits, q_of_s):

@@ -6,17 +6,17 @@ def real_roots_cubic_eq ( a,  b,  c,  d):
     '''
     This function finds the  real roots of a cubic equation, 
     '''
-    # print "real_roots_cubic_eq, eq_info: a={} b={} c={} d={} ".format(a,  b, c, d)   
+    # print("real_roots_cubic_eq, eq_info: a={} b={} c={} d={} ".format(a,  b, c, d))   
     rt1=0
     rt2=0
     rt3=0
     if (a == 0.0000000):
-        # print "The coefficient of the cube of x is 0. Please use the utility for a SECOND degree quadratic. No further action taken."
+        # print("The coefficient of the cube of x is 0. Please use the utility for a SECOND degree quadratic. No further action taken.")
         rt1, rt2, n_rts = quad_eq_real_root ( b, c, d)
         return rt1, rt2, -100, n_rts
 
     if ( abs(d) < 1e-20):
-        # print "One root is 0. Now divide through by x and use the utility for a SECOND degree quadratic to solve the resulting equation for the other two roots. No further action taken."
+        # print("One root is 0. Now divide through by x and use the utility for a SECOND degree quadratic to solve the resulting equation for the other two roots. No further action taken.")
         rt1 = 0
         rt2, rt3, n_rts = quad_eq_real_root (a, b, c)
         return rt1, rt2, rt3, n_rts+1
@@ -29,7 +29,7 @@ def real_roots_cubic_eq ( a,  b,  c,  d):
     r = -(27.0*d) + b*(9.0*c - 2.0*(b*b))
     r /= 54.0
     disc = q*q*q + r*r
-    # print "disc= {}".format(disc)
+    # print("disc= {}".format(disc))
     term1 = (b/3.0)
     if (disc > 0.0): # one root real, two are complex
         s = r + math.sqrt(disc)
@@ -77,8 +77,8 @@ def real_roots_cubic_eq ( a,  b,  c,  d):
         #End if (disc == 0)
     
     #Only one option left is that all roots are real and unequal (to get here, q < 0)
-    # print "last case: disc < 0 , disc= "
-    # print disc
+    # print("last case: disc < 0 , disc= ")
+    # print(disc)
     else:
         q = -q
         dum1 = q*q*q

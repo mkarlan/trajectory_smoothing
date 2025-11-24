@@ -8,7 +8,8 @@ from matplotlib import pyplot as plt
 import matplotlib.patches
 import matplotlib.collections
 import numpy as np
-import traj
+import trajectory_smoothing as traj
+from trajectory_smoothing.plot import save_plot
 
 # Test path
 path = np.array([(0.0, 0.0), (0.3, -0.7), (1.0, 1.0), (-0.2, 0.4)])
@@ -43,4 +44,4 @@ for point_i in range(len(path)):
 plt.gca().set_aspect('equal')
 
 plt.legend()
-plt.show()
+save_plot(plt.gcf(), 'parameterize_path_example')

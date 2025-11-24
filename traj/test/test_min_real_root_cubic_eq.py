@@ -1,5 +1,5 @@
-import nose
-import traj
+import pytest
+import trajectory_smoothing as traj
 import numpy as np
 '''
 to test cubic_eq_roos.py, main objective to get the min positive real root for cubic equation, 
@@ -16,7 +16,7 @@ def check_min_positive_real_root_for_cubic_eq(a, b, c, d, root_value):
     elif n_rts ==3:
         r = traj.min_positive_root3(r1, r2, r3)
      
-    print r1, r2, r3, n_rts     
+    print(r1, r2, r3, n_rts)     
     assert np.isclose(r, root_value)
  
     
@@ -40,6 +40,7 @@ def test_one_positive_real_root():
 
 ### when error should be raised 
 def test_3_different_negative_real_roots():
-    with nose.tools.assert_raises_regexp(ValueError, "there is no real positive roots!"):
+    import pytest
+    with pytest.raises(ValueError, match="there is no real positive roots!"):
         check_min_positive_real_root_for_cubic_eq(1, 6, 11, 6,  0)
         

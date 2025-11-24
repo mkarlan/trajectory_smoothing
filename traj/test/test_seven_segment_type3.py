@@ -1,7 +1,7 @@
 import numpy as np
 from sympy import integrate, Symbol
 
-import traj
+import trajectory_smoothing as traj
 
 
 def check_fit_seven_segment(p_start, p_end, v_max, a_max, j_max):
