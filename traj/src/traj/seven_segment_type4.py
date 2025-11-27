@@ -173,7 +173,9 @@ def fit_given_cruising_velocity(p_start, p_end, v_start, v_end, v_cruise, a_max,
     total_distance = segments_123_distance_traveled + segment_4_distance + segments_567_distance_traveled
     if np.abs(total_distance - (p_end - p_start)) > 1e-8:
         return None
-    segment_4_duration = segment_4_distance / v_cruise
+    if np.abs(v_cruise) < 1e-10:
+        return None
+    segment_4_duration = float(segment_4_distance / v_cruise)
     if segment_4_duration < 0.0:
         return None
 
